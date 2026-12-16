@@ -6,9 +6,13 @@ const styles={
  6:['매달린 십자가','길이가 다른 가는 줄에 매달린 십자가가 흔들립니다.',6],
  10:['금실 십자가','매듭은 그대로 두고 풀린 금실 끝이 살랑입니다.',9],
  15:['새벽빛','아치를 따라 호박색 빛이 천천히 번집니다.',10],
- 20:['Holy Spirit','아치에 색이 차오르고 중앙 글자가 나타납니다.',16]
+ 20:['Holy Spirit','아치에 색이 차오르고 중앙 글자가 나타납니다.',16],
+ 51:['크레용 물결','크레용으로 그은 테두리와 별이 손그림처럼 살짝 떱니다.',6],
+ 52:['파스텔 번짐','파스텔 다섯 색이 테두리를 따라 천천히 흘러갑니다.',16],
+ 53:['연필 호랑가시','연필 선 위로 호랑가시 가지가 자라고 열매가 맺힙니다.',9]
 }
 const ids=Object.keys(styles).map(Number)
+const arch=id=>id===15||id===20
 const query=new URLSearchParams(location.search)
 let n=Number(query.get('frame')),bg=Number(query.get('bg'))
 if(!ids.includes(n))n=2
@@ -27,7 +31,7 @@ const buttons=ids.map(id=>{
  draw(g,id,id===20?4.5:1.95)
  g.globalCompositeOperation='destination-over'
  g.fillStyle='#23334b';g.beginPath()
- g.roundRect(0,0,352,496,id>=15?[176,176,0,0]:0);g.fill()
+ g.roundRect(0,0,352,496,arch(id)?[176,176,0,0]:0);g.fill()
  b.onclick=()=>select(id)
  return b
 })
@@ -46,7 +50,7 @@ logo.onload=()=>{
 }
 logo.src='title.png'
 function drawTitle(){
- if(n<14||zoom||mode)return
+ if(!arch(n)||zoom||mode)return
  poster.clearRect(0,0,1640,440)
  if(n!==20){poster.drawImage(lettering,0,0);return}
  const u=time/(Math.PI*2)
@@ -86,7 +90,7 @@ function play(){
 function sync(){
  const stage=$('#stage'),cams=!mode||(rk==='led'&&!bare)
  stage.dataset.bg=bg
- stage.classList.toggle('arch',n>=14)
+ stage.classList.toggle('arch',arch(n))
  stage.classList.toggle('zoom',zoom)
  stage.classList.toggle('song',mode)
  stage.classList.toggle('nocam',!cams)

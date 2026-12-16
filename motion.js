@@ -26,6 +26,29 @@ g.save();g.lineJoin='round';g.lineCap='round'
  function box(d=0,r=0){let p=new Path2D();p.roundRect(-d,-d,W+2*d,H+2*d,r);return p}
  function corners(fn){for(let i=0;i<4;i++){g.save();g.translate(i%2?W:0,i>1?H:0);g.scale(i%2?-1:1,i>1?-1:1);fn(i);g.restore()}}
  function both(fn){fn();g.save();g.translate(W,0);g.scale(-1,1);fn();g.restore()}
+ // 손으로 그은 듯 흔들리는 네모. 씨앗이 같으면 같은 모양이라 화면이 떨지 않는다.
+ function rough(d,amp,s){
+  let q=s;const r=()=>(q=q*16807%2147483647)/2147483647-.5,pts=[]
+  const side=(ax,ay,bx,by)=>{
+   const L=Math.hypot(bx-ax,by-ay),k=Math.round(L/34)
+   pts.push([ax+r()*amp*.3,ay+r()*amp*.3])
+   for(let i=0;i<=k;i++){const u=(8+(L-16)*i/k)/L;pts.push([ax+(bx-ax)*u+r()*amp,ay+(by-ay)*u+r()*amp])}
+  }
+  side(-d,-d,W+d,-d);side(W+d,-d,W+d,H+d);side(W+d,H+d,-d,H+d);side(-d,H+d,-d,-d)
+  const mid=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2],p=new Path2D()
+  p.moveTo(...mid(pts[pts.length-1],pts[0]))
+  pts.forEach((a,i)=>p.quadraticCurveTo(a[0],a[1],...mid(a,pts[(i+1)%pts.length])))
+  p.closePath();return p
+ }
+ // 가는 선을 여러 번 겹쳐 크레용 결을 낸다.
+ function crayon(s,color,width,count=10){
+  for(let j=0;j<count;j++){
+   g.save();g.globalAlpha*=.2+rand()*.34
+   g.translate((rand()-.5)*width,(rand()-.5)*width)
+   line(s,color,.5+rand()*1.6);g.restore()
+  }
+ }
+ const ease=v=>{v=Math.min(1,Math.max(0,v));return v*v*(3-2*v)}
  if(n===1){
  edge(box(),pearl,4,4)
  g.save();g.setLineDash([100,748]);g.lineDashOffset=-848*t/tau;line(box(),white,6);g.restore();edge(box(8,6),'#fffdf0bc',1.4)
@@ -42,7 +65,6 @@ g.save();g.lineJoin='round';g.lineCap='round'
   if(i!==0&&i!==3)return
   // 한 바퀴: 획이 차례로 그어지고, 잠시 머물다, 함께 옅어진다. 끝에서 완전히 사라져 이음매가 없다.
   const turn=((t+(i===3?Math.PI:0))/tau)%1
-  const ease=v=>{v=Math.min(1,Math.max(0,v));return v*v*(3-2*v)}
   const fade=1-ease((turn-.8)/.2)
   // 종이 결(난수 순서)은 그대로 두고 드러나는 길이만 바뀐다.
   for(let j=0;j<3;j++){
@@ -97,6 +119,102 @@ g.save();g.lineJoin='round';g.lineCap='round'
   threadCross(g,t+2.2,W-1,H-17,true)
   edge('M360 66Q367 -16 287 -8M-8 430Q-15 512 65 504',ivory,2)
  }
+ if(n===51){
+  // 손그림 애니메이션처럼 선이 세 가지 모양을 번갈아 가며 떤다. 18칸을 3으로 나눠 이음매가 없다.
+  const pose=Math.floor(t/tau*18+1e-6)%3
+  line(box(),ink,9)
+  crayon(rough(1,3.2,71+pose),'#fff3dc',3.4,13)
+  crayon(rough(9,3.8,171+pose),'#ff8a4c',2.8,9)
+  const penta=r=>'M'+[0,2,4,1,3].map(k=>(r*Math.sin(k*tau/5)).toFixed(1)+' '+(-r*Math.cos(k*tau/5)).toFixed(1)).join('L')+'Z'
+  corners(i=>{
+   if(i===1||i===2){
+    // 색종이 조각 같은 크레용 점 세 개
+    ;[['#fb5a44',-15,-12],['#ffbd36',-5,-21],['#3fbb86',-21,-24]].forEach(([c,x,y],j)=>at(x,y,[.3,-.2,.5][(pose+j)%3],()=>crayon('M-3 0H3',c,2.4,6)))
+    return
+   }
+   at(-15,-17,[-.14,.04,.2][pose],()=>{
+    crayon(penta(15),'#ffbd36',2.2,9)
+    for(let j=0;j<3;j++)at(0,0,-2.3+j*.42,()=>crayon('M'+(21+2*((pose+j)%3))+' 0h'+(6+3*((pose+j+1)%3)),'#fff3dc',1.6,4))
+   })
+  })
+ }
+ if(n===52){
+  // 파스텔 다섯 색이 테두리를 따라 반 바퀴 돈다. 색 배열이 두 번 되풀이돼 끝과 처음이 같다.
+  const colors=['#ffb3c7','#ffdc94','#a9e6c8','#b7caff','#dcbcff']
+  const flow=g.createConicGradient?g.createConicGradient(t/2,W/2,H/2):g.createLinearGradient(0,0,W,H)
+  for(let i=0;i<=10;i++)flow.addColorStop(i/10,colors[i%5])
+  const frame=rough(3,2.4,52)
+  line(box(3,8),ink,16)
+  g.save();g.lineCap='butt'
+  g.globalAlpha=.5;line(frame,flow,9);g.globalAlpha=1
+  crayon(frame,flow,11,24)
+  g.restore()
+  // 모서리에 손가락으로 문지른 자국. 천천히 숨 쉬듯 커졌다 줄어든다.
+  corners(i=>{
+   if(i===1||i===2)return
+   ;[[0,-15,-13,15],[1,3,-22,11],[2,-23,6,10]].forEach(([c,x,y,size],j)=>{
+    // 동그라미 안을 지그재그로 칠한 낙서. 칠하는 폭만 숨 쉬듯 바뀐다.
+    const r=size+3*Math.sin(t+j*2.1+i);let scribble='M0 '+(-r).toFixed(1)
+    for(let k=1;k<12;k++){const v=-r+2*r*k/12;scribble+='L'+((k%2?1:-1)*Math.sqrt(r*r-v*v)).toFixed(1)+' '+v.toFixed(1)}
+    at(x,y,.5+j*.9,()=>crayon(scribble,colors[c],3.2,7))
+   })
+  })
+  // 가루가 빠진 자리: 작은 점을 긁어내 종이 결을 낸다(결은 움직이지 않는다).
+  g.save();g.globalCompositeOperation='destination-out'
+  for(const alpha of [.45,.85]){
+   const tooth=new Path2D()
+   for(let j=0;j<2600;j++){
+    const u=rand()*2*(W+H),off=(rand()-.5)*24+3*(rand()<.5?1:-1),size=.3+rand()*.7
+    const [x,y]=u<W?[u,-off]:u<W+H?[W+off,u-W]:u<2*W+H?[u-W-H,H+off]:[-off,u-2*W-H]
+    tooth.rect(x,y,size*(1+rand()),size)
+   }
+   for(let j=0;j<500;j++){
+    const x=rand()*62-40,y=rand()*62-38,flip=rand()<.5,size=.3+rand()*.7
+    tooth.rect(flip?W-x:x,flip?H-y:y,size,size)
+   }
+   g.globalAlpha=alpha;g.fillStyle='#000';g.fill(tooth)
+  }
+  g.restore()
+  line(rough(-4,1.3,9),'#fff8ea70',.9)
+ }
+ if(n===53){
+  line(box(),ink,7)
+  // 연필로 두 번 겹쳐 그은 선
+  line(rough(0,2.2,5),'#fff3dce0',1.5);line(rough(2,2.8,6),'#fff3dc85',1.1)
+  const leaf=new Path2D('M0 0Q4 -7 9 -4Q11 -9 16 -5Q20 -9 23 -4Q27 -5 30 0Q27 5 23 4Q20 9 16 5Q11 9 9 4Q4 7 0 0Z')
+  corners(i=>{
+   if(i===1||i===2){
+    // 작은 손그림 별이 번갈아 반짝인다
+    ;[[-13,-15,7,0],[-27,-6,4,2.4],[-4,-29,4.5,4.1]].forEach(([x,y,size,phase])=>at(x,y,.2,()=>{
+     g.globalAlpha=.25+.75*pulse(phase+i)
+     for(let k=0;k<3;k++)at(0,0,k*tau/6,()=>line('M-'+size+' 0H'+size,ivory,1.2))
+    }))
+    g.globalAlpha=1;return
+   }
+   // 한 바퀴: 가지가 자라고, 잎이 차례로 돋고, 열매가 맺히고, 머물다 옅어진다.
+   const turn=((t+(i===3?Math.PI:0))/tau)%1,fade=1-ease((turn-.84)/.16),grow=ease((turn-.03)/.36)
+   const sway=.05*Math.sin(3*t+i)
+   g.save();g.globalAlpha=fade
+   const stem='M-21 30Q-23 -16 12 -17Q62 -16 126 -24'
+   if(grow>0){g.save();g.setLineDash([178*grow,400]);line(stem,ink,5);line(stem,'#58c796',1.9);g.restore()}
+   ;[[-22,8,-2.5,.72,.1],[-17,-9,-.62,.8,.17],[6,-18,-1.25,.86,.24],[30,-17,.5,.9,.3],[56,-18,-.95,.84,.36],[82,-20,.42,.78,.42],[108,-23,-.6,.66,.48]].forEach(([x,y,angle,size,when])=>{
+    const pop=ease((turn-when)/.1),over=1+.18*Math.sin(Math.PI*pop)
+    if(!pop)return
+    at(x,y,angle+sway*(angle>0?1:-1),()=>{
+     g.scale(size*pop*over,size*pop*over)
+     fill(leaf,'#17805acc')
+     g.save();g.clip(leaf);for(let k=0;k<9;k++)line('M'+(k*4-5)+' -10l7 20','#6fdcaa9c',1);g.restore()
+     line(leaf,'#eafff2c9',1.1);line('M3 0H27','#eafff29e',.8)
+    })
+   })
+   ;[[-12,-12,.56],[-4,-22,.62],[-21,-21,.68]].forEach(([x,y,when])=>{
+    const pop=ease((turn-when)/.08)
+    if(!pop)return
+    dot(x,y,4.3*pop*(1+.2*Math.sin(Math.PI*pop)),'#101320');dot(x,y,3.5*pop,'#fb4e3a');dot(x-1,y-1.2,.9*pop,'#fff3dc')
+   })
+   g.restore()
+  })
+ }
  // 중앙 영상은 비워 두고, 반사광은 프레임 위로만 통과시킨다.
  if(n===1||n===6){
   const pos=(1-Math.cos(t))*.76-.26
@@ -110,7 +228,7 @@ g.save();g.lineJoin='round';g.lineCap='round'
    line(box(1),shine,4)
   }
  }
- if(n>=14){
+ if(n===15||n===20){
   const arch=(d=0,base=true)=>{
    const p=new Path2D()
    p.moveTo(-d,H+d);p.lineTo(-d,176)
