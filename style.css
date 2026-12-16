@@ -82,13 +82,13 @@ summary{gap:9px;font-size:.93rem}summary span,footer{font-size:.8rem}details{mar
 @media(min-width:741px){.zoom .screen{aspect-ratio:1.85}}
 
 .brand:before{content:"";width:28px;height:22px;transform:skew(-10deg);background:linear-gradient(90deg,#ff713c 21%,transparent 21% 26%,#159364 26% 47%,transparent 47% 52%,#ffbd36 52% 73%,transparent 73% 78%,#fb402c 78%)}
-nav{grid-template-columns:repeat(10,minmax(0,1fr));align-items:start}
+nav{grid-template-columns:repeat(8,minmax(0,1fr));align-items:start}
 nav canvas{background:#070a10;aspect-ratio:1.02}
 nav button[aria-pressed=true] canvas{background:#171512}
 nav b{margin-right:6px;font-variant-numeric:tabular-nums}
 .arch .center,.screen .center{top:50%;transform:translateY(-50%)}
 @media(min-width:741px){header,main{width:min(92%,1180px,145vh)}header{height:62px}.head{margin:16px 0}.bar{padding:15px 0}nav button{white-space:normal}}
-@media(max-width:740px){nav{grid-template-columns:repeat(5,minmax(0,1fr));margin-top:5px}nav b{display:block;margin:0}nav button{font-size:.875rem}.bar{display:grid;grid-template-columns:auto 1fr auto}.now{display:contents}#note{position:static;grid-row:2;grid-column:1/-1}.swatches{grid-column:3}#name{font-size:.93rem}#share{font-size:.875rem}.switch button{font-size:.875rem}.switch{flex-shrink:0}}
+@media(max-width:740px){nav{grid-template-columns:repeat(4,minmax(0,1fr));margin-top:5px}nav b{display:block;margin:0}nav button{font-size:.875rem}.bar{display:grid;grid-template-columns:auto 1fr auto}.now{display:contents}#note{position:static;grid-row:2;grid-column:1/-1}.swatches{grid-column:3}#name{font-size:.93rem}#share{font-size:.875rem}.switch button{font-size:.875rem}.switch{flex-shrink:0}}
 
 /* LED 한 장(6272 × 2432)을 한 겹으로 두고, 측면 확대는 그 겹을 화면 높이에 맞춰 왼쪽 창을 가운데로 가져온다. */
 [hidden]{display:none!important}

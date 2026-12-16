@@ -9,10 +9,16 @@ const styles={
  20:['Holy Spirit','아치에 색이 차오르고 중앙 글자가 나타납니다.',16],
  51:['크레용 물결','크레용으로 그은 테두리와 별이 손그림처럼 살짝 떱니다.',6],
  52:['파스텔 번짐','파스텔 다섯 색이 테두리를 따라 천천히 흘러갑니다.',16],
- 53:['연필 호랑가시','연필 선 위로 호랑가시 가지가 자라고 열매가 맺힙니다.',9]
+ 53:['연필 호랑가시','연필 선 위로 호랑가시 가지가 자라고 열매가 맺힙니다.',9],
+ 54:['실버라인 손그림','01을 분필로. 은빛 두 줄이 떨고 흰 획이 한 바퀴 덧칠됩니다.',6],
+ 55:['별빛 손그림','03을 크레용으로. 큰 별이 피었다 줄고 작은 별이 오갑니다.',8],
+ 56:['매달린 십자가 손그림','06을 크레용으로. 빗금으로 칠한 십자가가 줄에 매달려 흔들립니다.',6],
+ 57:['털실 십자가 손그림','10을 파스텔 털실로. 매듭은 그대로, 풀린 끝이 살랑입니다.',9],
+ 58:['새벽빛 손그림','15를 분필로. 아치 위로 손으로 그은 햇살이 물결칩니다.',10],
+ 59:['Holy Spirit 손그림','20을 파스텔로. 아치가 그어지고 꼭대기에 불꽃 셋이 켜집니다.',16]
 }
 const ids=Object.keys(styles).map(Number)
-const arch=id=>id===15||id===20
+const arch=id=>[15,20,58,59].includes(id)
 const query=new URLSearchParams(location.search)
 let n=Number(query.get('frame')),bg=Number(query.get('bg'))
 if(!ids.includes(n))n=2
@@ -28,14 +34,14 @@ const buttons=ids.map(id=>{
  b.prepend(c);$('nav').append(b)
  const g=c.getContext('2d')
  g.translate(134,56)
- draw(g,id,id===20?4.5:1.95)
+ draw(g,id,id===20||id===59?4.5:1.95)
  g.globalCompositeOperation='destination-over'
  g.fillStyle='#23334b';g.beginPath()
  g.roundRect(0,0,352,496,arch(id)?[176,176,0,0]:0);g.fill()
  b.onclick=()=>select(id)
  return b
 })
-function select(id){n=id;bare=false;time=n===20?4.5:1.95;sync()}
+function select(id){n=id;bare=false;time=n===20||n===59?4.5:1.95;sync()}
 const logo=new Image(),poster=$('#poster').getContext('2d')
 const lettering=document.createElement('canvas')
 lettering.width=1640;lettering.height=440

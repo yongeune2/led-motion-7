@@ -48,6 +48,27 @@ g.save();g.lineJoin='round';g.lineCap='round'
    line(s,color,.5+rand()*1.6);g.restore()
   }
  }
+ function grain(count,corner,wide=24){
+  // 가루가 빠진 자리: 작은 점을 긁어내 종이 결을 낸다(결은 움직이지 않는다).
+  g.save();g.globalCompositeOperation='destination-out'
+  for(const alpha of [.45,.85]){
+   const tooth=new Path2D()
+   for(let j=0;j<count;j++){
+    const u=rand()*2*(W+H),off=(rand()-.5)*wide+3*(rand()<.5?1:-1),size=.3+rand()*.7
+    const [x,y]=u<W?[u,-off]:u<W+H?[W+off,u-W]:u<2*W+H?[u-W-H,H+off]:[-off,u-2*W-H]
+    tooth.rect(x,y,size*(1+rand()),size)
+   }
+   for(let j=0;j<corner;j++){
+    const x=rand()*62-40,y=rand()*62-38,flip=rand()<.5,size=.3+rand()*.7
+    tooth.rect(flip?W-x:x,flip?H-y:y,size,size)
+   }
+   g.globalAlpha=alpha;g.fillStyle='#000';g.fill(tooth)
+  }
+  g.restore()
+ }
+ // 3장짜리 손그림 떨림. k 는 3의 배수라 한 바퀴 끝과 처음이 같다.
+ const boil=k=>Math.floor(t/tau*k+1e-6)%3
+ const sparkle=r=>{const q=(r*.14).toFixed(1),w=(r*.8).toFixed(1);r=r.toFixed(1);return 'M0 -'+r+'Q'+q+' -'+q+' '+w+' 0Q'+q+' '+q+' 0 '+r+'Q-'+q+' '+q+' -'+w+' 0Q-'+q+' -'+q+' 0 -'+r+'Z'}
  const ease=v=>{v=Math.min(1,Math.max(0,v));return v*v*(3-2*v)}
  if(n===1){
  edge(box(),pearl,4,4)
@@ -119,6 +140,70 @@ g.save();g.lineJoin='round';g.lineCap='round'
   threadCross(g,t+2.2,W-1,H-17,true)
   edge('M360 66Q367 -16 287 -8M-8 430Q-15 512 65 504',ivory,2)
  }
+ if(n===54){
+  // 01 손그림: 은빛 두 줄을 분필로 긋고, 빛 대신 흰 획이 한 바퀴 덧칠된다.
+  const pose=boil(18)
+  line(box(),ink,9)
+  crayon(rough(1,2.6,541+pose),'#f1f5ff',3,12)
+  crayon(rough(9,3.2,641+pose),'#b4c6ea',2.2,8)
+  g.save();g.setLineDash([76,1628]);g.lineDashOffset=-1704*t/tau;crayon(box(1),'#ffffff',5,12);g.restore()
+  corners(i=>at(-9,-9,[-.12,.04,.18][(pose+i)%3],()=>{
+   const s=sparkle(10+5*pulse(i*1.6))
+   line(s,ink,4);g.globalAlpha=.8;fill(s,'#fff3dc');g.globalAlpha=1;crayon(s,'#fff6dd',1.8,7)
+  }))
+  grain(1300,300)
+ }
+ if(n===55){
+  // 03 손그림: 금선과 별을 크레용으로. 큰 별이 피었다 줄고 작은 별이 선을 따라 오간다.
+  const pose=boil(24)
+  line(box(),ink,8)
+  crayon(rough(1,2.8,551+pose),'#ffd27a',2.6,11)
+  const drawn=(x,y,r,c,a=0)=>at(x,y,a,()=>{const s=sparkle(r);line(s,ink,4);g.globalAlpha=.8;fill(s,c);g.globalAlpha=1;crayon(s,c,1.7,6)})
+  corners(i=>{
+   if(i===1||i===2){drawn(-2,-2,9+3*wave(i),'#ffd27a',[.1,.2,.3][pose]);return}
+   const a=t+(i===3?Math.PI:0),bloom=(.5+.5*Math.cos(a))**2
+   crayon('M-10 77V28Q-10 -10 28 -10H84','#ffe9c0',1.8,6)
+   drawn(-6,-5,15+17*bloom,'#fff3dc',.13*Math.sin(a)+[-.07,0,.07][pose])
+   drawn(40+24*Math.sin(a),-15,9+5*Math.sin(a+.4),'#ffbd36',.21)
+   drawn(-17,42-23*Math.sin(a+.45),8-4*Math.sin(a),'#ffb3c7')
+   for(let j=0;j<6;j++){
+    const u=a+j*2.4,x=rand()*63-21,y=rand()*19-26
+    at(x+4*Math.sin(u),y+3*Math.cos(u),j*1.1,()=>crayon('M-2 0H2',['#ffbd36','#ffb3c7','#a9e6c8'][j%3],2,3))
+   }
+  })
+  grain(1300,300)
+ }
+ if(n===56){
+  // 06 손그림: 줄과 십자가를 크레용으로 그리고 빗금으로 칠했다. 줄마다 따로 흔들린다.
+  const pose=boil(18)
+  line(box(),ink,9)
+  crayon(rough(1,2.8,561+pose),'#fff3dc',3,12)
+  const cross=new Path2D('M-3 0H3V11H14V17H3V39H-3V17H-14V11H-3Z')
+  both(()=>{
+   for(const [x,len,k,phase,c] of [[-24,137,1.05,0,'#ffd166'],[32,23,.65,1,'#ffb3c7'],[76,14,.47,2,'#a9e6c8'],[-24,319,.65,0,'#ffd166']]){
+    at(x,-56,(len>100?.042:.12)*Math.sin(t+phase),()=>{
+     const from=len===319?179:0
+     crayon('M0 '+from+'Q'+(pose-1)*1.5+' '+(from+len)/2+' 0 '+len,'#fff3dc',1.5,4)
+     g.translate(0,len);g.scale(k,k)
+     line(cross,ink,5)
+     g.save();g.clip(cross);g.globalAlpha=.85;for(let j=0;j<13;j++)line('M-16 '+(j*4.5-4+pose)+'l32 -9',c,2.3);g.restore()
+     crayon(cross,'#fff6dd',1.8,5)
+    })
+   }
+   crayon('M-20 498Q-19 524 7 519T26 496','#ffd166',1.8,4)
+  })
+  grain(1300,300)
+ }
+ if(n===57){
+  // 10 손그림: 굵은 파스텔 털실로 감은 십자가. 매듭은 그대로, 풀린 끝만 살랑인다.
+  const pose=boil(27)
+  line(box(),ink,8)
+  crayon(rough(1,2.8,571+pose),'#ffdc94',2.8,11)
+  threadCross(g,t,-2,1,false,true)
+  threadCross(g,t+2.2,W-1,H-17,true,true)
+  crayon('M360 66Q367 -16 287 -8','#ffb3c7',2,5);crayon('M-8 430Q-15 512 65 504','#ffb3c7',2,5)
+  grain(4200,900,84)
+ }
  if(n===51){
   // 손그림 애니메이션처럼 선이 세 가지 모양을 번갈아 가며 떤다. 18칸을 3으로 나눠 이음매가 없다.
   const pose=Math.floor(t/tau*18+1e-6)%3
@@ -159,22 +244,7 @@ g.save();g.lineJoin='round';g.lineCap='round'
     at(x,y,.5+j*.9,()=>crayon(scribble,colors[c],3.2,7))
    })
   })
-  // 가루가 빠진 자리: 작은 점을 긁어내 종이 결을 낸다(결은 움직이지 않는다).
-  g.save();g.globalCompositeOperation='destination-out'
-  for(const alpha of [.45,.85]){
-   const tooth=new Path2D()
-   for(let j=0;j<2600;j++){
-    const u=rand()*2*(W+H),off=(rand()-.5)*24+3*(rand()<.5?1:-1),size=.3+rand()*.7
-    const [x,y]=u<W?[u,-off]:u<W+H?[W+off,u-W]:u<2*W+H?[u-W-H,H+off]:[-off,u-2*W-H]
-    tooth.rect(x,y,size*(1+rand()),size)
-   }
-   for(let j=0;j<500;j++){
-    const x=rand()*62-40,y=rand()*62-38,flip=rand()<.5,size=.3+rand()*.7
-    tooth.rect(flip?W-x:x,flip?H-y:y,size,size)
-   }
-   g.globalAlpha=alpha;g.fillStyle='#000';g.fill(tooth)
-  }
-  g.restore()
+  grain(2600,500)
   line(rough(-4,1.3,9),'#fff8ea70',.9)
  }
  if(n===53){
@@ -228,7 +298,7 @@ g.save();g.lineJoin='round';g.lineCap='round'
    line(box(1),shine,4)
   }
  }
- if(n===15||n===20){
+ if(n===15||n===20||n===58||n===59){
   const arch=(d=0,base=true)=>{
    const p=new Path2D()
    p.moveTo(-d,H+d);p.lineTo(-d,176)
@@ -246,11 +316,11 @@ g.save();g.lineJoin='round';g.lineCap='round'
    light.addColorStop(0,color);light.addColorStop(.43,color+'68');light.addColorStop(1,color+'00')
    g.save();g.globalAlpha=alpha;dot(x,y,r,light);g.restore()
   }
-  function chalk(d,width,color){
+  function chalk(d,width,color,base=true){
    for(let j=0;j<26;j++){
     g.save();g.globalAlpha=.09+rand()*.17
     g.translate((rand()-.5)*width,(rand()-.5)*width)
-    line(arch(d),color,.6+rand()*2.4);g.restore()
+    line(arch(d,base),color,.6+rand()*2.4);g.restore()
    }
   }
   if(n===15){
@@ -260,6 +330,51 @@ g.save();g.lineJoin='round';g.lineCap='round'
    for(let i=0;i<15;i++){g.globalAlpha=(1-i/15)**2*(.5+.5*pos);line(arch(i*2,false),sun,2.6)}
    g.restore()
    line(arch(2),sun,4);reflect(176-165*wave(),-3+116*wave()**2,48,paper,.72)
+  }
+  // 아치를 따라 가루가 빠진 자리(손그림 버전만).
+  function dust(count){
+   g.save();g.globalCompositeOperation='destination-out';g.fillStyle='#000'
+   for(const alpha of [.45,.85]){
+    const tooth=new Path2D()
+    for(let j=0;j<count;j++){
+     const off=6+(rand()-.5)*18,size=.3+rand()*.7,u=rand(),v=rand()
+     if(u<.46){const a=Math.PI*(1+v);tooth.rect(176+(176+off)*Math.cos(a),176+(176+off)*Math.sin(a),size*2,size)}
+     else tooth.rect(u<.73?-off:W+off,176+v*(H-166),size,size*2)
+    }
+    g.globalAlpha=alpha;g.fill(tooth)
+   }
+   g.restore()
+  }
+  if(n===58){
+   // 15 손그림: 아치를 분필로 칠하고, 손으로 그은 햇살이 물결치듯 길어졌다 짧아진다.
+   const pose=boil(30),sun=g.createLinearGradient(0,-34,0,H+20)
+   for(const [s,c] of [[0,'#fff0c4'],[.25,'#ffc470'],[.6,'#ff9a76'],[1,'#ff9a7600']])sun.addColorStop(s,c)
+   g.save();g.translate(pose-1,0);chalk(5,9,sun);chalk(5,9,sun);g.restore()
+   dust(1700);line(arch(2),'#fff3dcd0',1.4)
+   for(let k=0;k<13;k++){
+    const a=Math.PI+(k+.5)*Math.PI/13,len=7+15*pulse(-k*.55)
+    at(176+193*Math.cos(a),176+193*Math.sin(a),a+[-.07,0,.07][(pose+k)%3],()=>crayon('M0 0H'+len.toFixed(1),k%2?'#ffd166':'#ffb3a0',2.4,5))
+   }
+  }
+  if(n===59){
+   // 20 손그림: 양쪽 아래에서 꼭대기로 파스텔 선이 그어지고, 꼭대기에 불꽃 셋이 켜진다. 끝에 함께 옅어진다.
+   const turn=(t/tau)%1,fade=1-ease((turn-.9)/.1),grow=ease(turn/.4),pose=boil(48)
+   const c=g.createLinearGradient(-12,H,W+12,0)
+   ;['#ffb3c7','#ffdc94','#a9e6c8','#b7caff','#dcbcff','#ffb3c7','#ffdc94'].forEach((v,i)=>c.addColorStop(i/6,v))
+   const total=2*(H+6-176)+Math.PI*182,part=total/2*grow
+   g.save();g.globalAlpha=fade;g.setLineDash([part,total-2*part,part,0])
+   if(grow>0){chalk(6,10,c,false);chalk(6,10,c,false);g.globalAlpha=fade*grow;line(arch(2,false),'#fff3dc',1.5)}else for(let j=0;j<208;j++)rand()
+   g.restore()
+   dust(1700)
+   const flame=new Path2D('M0 0Q-9 -7 -3 -16Q-1 -11 2 -24Q10 -9 0 0Z')
+   ;[[176,-15,1.35,.44],[134,-10,1.1,.5],[218,-10,1.1,.56]].forEach(([x,y,size,when],j)=>{
+    const pop=ease((turn-when)/.08)
+    at(x,y,(j-1)*.28+[-.06,0,.06][(pose+j)%3],()=>{
+     g.scale(size*pop,size*pop*(1+.1*Math.sin(5*t+j*2)))
+     g.globalAlpha=fade*(pop?.9:0);fill(flame,'#ffc59a');g.globalAlpha=fade*(pop?1:0)
+     crayon(flame,'#ff8f6b',2,6);crayon('M0 -3Q-3 -7 1 -13','#ffe9a8',1.6,3)
+    })
+   })
   }
   if(n===20){
    const c=g.createLinearGradient(-12,0,W+12,0)

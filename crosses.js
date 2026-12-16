@@ -28,19 +28,20 @@ function pendants(g,t){
   g.restore()
  }
 }
-function threadCross(g,t,x,y,flip){
+// chalk: 손그림 버전(57). 굵은 파스텔 털실로 그리고 빛은 지나가지 않는다.
+function threadCross(g,t,x,y,flip,chalk){
  g.save();g.translate(x,y);g.rotate(flip?.12:-.105)
  // 손으로 감은 실: 가닥마다 길이·각도가 조금씩 다르다. 씨앗이 고정이라 프레임마다 모양은 같다.
  let seed=flip?977:331
  const rnd=()=>(seed=seed*16807%2147483647)/2147483647,j=a=>(rnd()-.5)*a
  const silk=g.createLinearGradient(-32,-37,33,64)
- ;['#af793f','#ffdfa0','#fff3ca','#bea16b','#fce0a6','#ba8144'].forEach((c,i)=>silk.addColorStop(i/5,c))
+ ;(chalk?['#ffb3c7','#ffdc94','#fff3dc','#a9e6c8','#ffdc94','#ffb3c7']:['#af793f','#ffdfa0','#fff3ca','#bea16b','#fce0a6','#ba8144']).forEach((c,i)=>silk.addColorStop(i/5,c))
  const curve=p=>{
   const d=new Path2D();d.moveTo(p[0][0],p[0][1])
   for(let i=1;i<p.length-1;i++)d.quadraticCurveTo(p[i][0],p[i][1],(p[i][0]+p[i+1][0])/2,(p[i][1]+p[i+1][1])/2)
   d.lineTo(p[p.length-1][0],p[p.length-1][1]);return d
  }
- const yarn=(d,width,color)=>{g.lineWidth=width;g.strokeStyle=color;g.stroke(d)}
+ const yarn=(d,width,color)=>{g.lineWidth=chalk?width*1.55:width;g.strokeStyle=color;g.stroke(d)}
  // 매듭에서 나갔다 돌아오는 느슨한 고리. sag 는 처진 정도, sway 는 끝의 흔들림.
  const loop=(a,len,wide,sag=0,sway=0)=>{
   const c=Math.cos(a),s=Math.sin(a)
@@ -92,6 +93,7 @@ function threadCross(g,t,x,y,flip){
   const wrap=curve([[ox-l*Math.cos(a),oy-l*Math.sin(a)],[ox+j(2),oy+j(2)],[ox+l*Math.cos(a),oy+l*Math.sin(a)]])
   yarn(wrap,3.4,'#2519129c');yarn(wrap,1.9,silk)
  }
+ if(chalk){g.restore();return}
  // 빛은 실을 따라 한 번 천천히 지나간다.
  g.shadowColor='#ffcd75';g.shadowBlur=6;g.globalAlpha=.8
  g.setLineDash([16,314]);g.lineDashOffset=-330*t/(2*Math.PI)
