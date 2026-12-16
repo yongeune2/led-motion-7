@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0c1017">
+<title>팀룩워십 · 용인 예배 LED 모션</title>
+<meta name="description" content="팀룩워십 용인 정기예배의 카메라 프레임 7종을 배경과 함께 비교해 보세요.">
+<link rel="stylesheet" href="style.css">
+<header>
+ <div class="brand">Team Luke Worship</div>
+ <span class="date">용인제일교회　2026. 12. 19</span>
+ <button id="share"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M10 14a5 5 0 0 0 7 0l4-4a5 5 0 0 0-7-7l-2 2M14 10a5 5 0 0 0-7 0l-4 4a5 5 0 0 0 7 7l2-2"/></svg><span aria-live="polite">시안 링크 복사</span></button>
+</header>
+<main>
+ <div class="head"><h1>예배 LED 모션</h1>
+ <div class="switch" role="group" aria-label="보기" hidden><button id="m7">모션 7종</button><button id="mref">참고 시안</button></div>
+ <div class="switch" role="group" aria-label="화면 크기"><button id="full">전체 LED</button><button id="detail">측면 확대</button></div></div>
+ <div id="pick" hidden>
+ <div class="segs"><div class="switch cseg" role="group" aria-label="안"></div><div class="switch kseg" role="group" aria-label="화면 종류"></div></div>
+ <div id="chips" role="group" aria-label="곡"></div>
+ <p id="refnow" aria-live="polite"></p>
+ </div>
+ <div id="stage" role="img" aria-label="왼쪽과 오른쪽 카메라에 장식을 적용한 예시">
+ <div class="screen"><div class="led">
+ <img id="song" alt="">
+ <div class="center"><canvas id="poster" width="1640" height="440" aria-label="Holy Spirit"></canvas><div class="title">성령으로 행하는 사람</div><div class="subtitle">Holy Spirit</div></div>
+ <div class="side"><img src="left.jpg" alt=""><canvas width="896" height="1216"></canvas></div>
+ <div class="side right"><img src="right.jpg" alt=""><canvas width="896" height="1216"></canvas></div>
+ </div></div></div>
+ <div class="bar">
+ <button id="play" aria-label="일시정지"></button>
+ <div class="now" aria-live="polite"><strong id="name"></strong><span id="note"></span></div>
+ <div class="swatches" role="group" aria-label="배경 선택"><span>배경</span>
+ <button aria-label="차콜" title="차콜"></button><button aria-label="노을" title="노을"></button><button aria-label="밝은 배경" title="밝은 배경"></button><button aria-label="검정" title="검정"></button></div>
+ <div class="reftools"><button id="bare">모션 빼고 원본만</button><button id="zoomsrc">원본 크게 보기</button></div>
+ </div>
+<nav aria-label="선택한 모션 7종"></nav>
+<section id="ref" hidden>
+ <p id="kindnote"></p>
+ <div class="rhead"><h2 id="galhead"></h2><div class="switch cseg" role="group" aria-label="안"></div><div class="switch kseg" role="group" aria-label="화면 종류"></div></div>
+ <p>그림을 누르면 크게 보여요. 크게 보는 창에서 곡과 안을 넘기고, 그림을 한 번 더 누르면 실제 크기로 볼 수 있어요.</p>
+ <div id="gallery" class="grid"></div>
+ <p class="cap">사람은 자리 표시용 그림이고 실제로는 카메라 화면이 들어가요. 아치가 세로로 길어서 카메라 화면 양옆이 잘리니, 인물을 가운데 두고 가슴 위로 잡으면 아치에 꽉 차요. 듀엣 곡은 A-5, C-3, C-5, C-6이에요.</p>
+
+ <div class="rhead"><h2>같은 곡, 세 가지 안</h2><span id="trihead"></span></div>
+ <p>위에서 고른 곡을 세 안으로 나란히 놓았어요. 곡을 바꾸면 여기도 같이 바뀌어요.</p>
+ <div id="tri"></div>
+
+ <div class="rhead"><h2>인물 화면 모양 4가지</h2><div class="switch" id="sseg" role="group" aria-label="모양을 볼 안"></div></div>
+ <p>지금 들어간 아치 말고 세 가지를 더 만들어 봤어요. 2안(검정 입체)은 아치 모양 기준으로만 만들었고, 모양을 바꾸면 같이 맞춰요. 모두 가사와 얼굴은 화면 위쪽 절반 안이에요. 고르시면 14곡 × 1 ~ 3안 틀을 그 모양으로 다시 뽑을게요.</p>
+ <div id="shapes"></div>
+
+ <div class="rhead"><h2>인트로 30초와 대기 화면 4종</h2><div class="switch" id="vseg" role="group" aria-label="영상 규격"></div></div>
+ <p>이 다섯 개만 현장 LED(6272 × 2432)와 유튜브(3840 × 2160) 두 벌로 만들었어요. 인트로는 종소리와 음악이 있고 한 번 재생, 대기 화면은 소리 없이 끊김 없이 반복돼요. 가볍게 줄인 미리보기이고 원본은 노멀페이스 폴더로 전달했어요.</p>
+ <div id="videos"></div>
+ <p class="cap">"잠시 후 예배가 시작됩니다" 문구는 초안이에요. 실제 LED와 유튜브 송출에서는 아직 틀어 보지 않았어요.</p>
+
+ <div class="rhead"><h2>화면을 짠 기준</h2></div>
+ <dl class="facts">
+ <div><dt>화면 나누기</dt><dd><b>양옆 아치 + 가운데 가사</b>한 사람이 부르면 같은 카메라 화면을 양옆에, 듀엣이면 왼쪽 CAM 2, 오른쪽 CAM 9.</dd></div>
+ <div><dt>무대에 가려지는 곳</dt><dd><b>아래쪽 40%는 장식만</b>본당 사진 기준으로 밴드와 악기가 LED 아래쪽을 가려요. 가사, 레터링, 얼굴은 모두 위쪽 절반 안.</dd></div>
+ <div><dt>공통 색과 배경</dt><dd><b>포스터 다섯 색, 검은 크레용</b><span class="ink"><i style="background:#fb402c"></i>빨강<i style="background:#ff713c"></i>주황<i style="background:#ffbd36"></i>노랑<i style="background:#159364"></i>초록<i style="background:#fff3dc"></i>크림 흰색</span></dd></div>
+ <div><dt>PGM 창이 뜨는 때</dt><dd>회중과 함께 부르는 큰 후렴 30구간, 간주·아웃트로 36구간. 곡별 연출시트 LED 칸에 적어 두었어요.</dd></div>
+ <div><dt>PGM 신호</dt><dd>스위처 PGM 출력을 프로프리젠터 맥으로. 인물(보조 출력)과 합쳐 영상 입력 3개가 필요해요.</dd></div>
+ <div><dt>PGM 주의</dt><dd class="care">PGM이 LED를 크게 잡으면 화면 속 화면이 반복돼요. PGM 창이 뜨는 동안 와이드 컷은 짧게, 회중·악기 컷 위주로.</dd></div>
+ </dl>
+ <p class="warn"><b>모든 연출 구성은 예시예요.</b> 화면 구성(아치 모양, PGM 창, 가사 위치, 색과 밝기)과 구간마다 쓰는 장면은 예시예요. LED 프로세서와 실제 화면 밝기, 카메라 상황, 리허설에 따라 현장에서 바뀔 수 있어요. 카메라·조명·가사 넘김도 마찬가지로 현장에서 함께 정해요.</p>
+
+ <div class="rhead"><h2>노멀페이스 폴더로 전달한 것</h2></div>
+ <div class="scroll"><table><thead><tr><th>폴더</th><th>내용</th><th>크기</th></tr></thead><tbody>
+ <tr><td>1 ~ 3안 / 곡 배경</td><td>곡마다 디자인 배경(가사 없음). 인트로, 간주, 큰 후렴에 써요.</td><td>6272 × 2432 JPG, 42장</td></tr>
+ <tr><td>1 ~ 3안 / 인물틀</td><td>곡마다 양옆 아치만 투명하게 뚫린 틀. 카메라 화면 위에 덮어요.</td><td>6272 × 2432 PNG, 42장</td></tr>
+ <tr><td>1 ~ 3안 / PGM틀</td><td>곡마다 가운데 16:9 창만 투명한 틀. PGM 위에 덮어요.</td><td>6272 × 2432 PNG, 42장</td></tr>
+ <tr><td>인트로와 대기 화면</td><td>인트로 30초(음악 포함)와 대기 4종. LED와 유튜브 두 벌.</td><td>MP4, 10개</td></tr>
+ <tr><td>가사 테마 안내</td><td>가사 위치와 크기 값. 인물 화면이 있을 때와 디자인만 있을 때 두 가지.</td><td>txt</td></tr>
+ </tbody></table></div>
+ <p class="cap">실제 LED와 프로프리젠터에서 틀어 보지는 않았어요. 프로세서 입력 해상도는 현장에서 확인해요. 이 보기의 그림과 영상은 <a href="https://team-luke-worship.netlify.app/yongin1219/design/" target="_blank" rel="noopener">원본 시안 페이지</a>에서 바로 불러와서, 원본이 바뀌면 여기도 같이 바뀌어요.</p>
+</section>
+ <details><summary>화면 배치와 픽셀 규격 <span>한쪽 1408 × 1984 px</span></summary>
+ <div class="spec">
+ <div class="diagram"><div>왼쪽<br>1408</div><span>중앙 3072</span><div>오른쪽<br>1408</div></div>
+ <div><h2>전체 6272 × 2432 px</h2><p>좌우 카메라 창은 각각 1408 × 1984 px입니다. 바깥 여백은 양쪽 192 px, 위아래 224 px입니다.</p><p>왼쪽 시작점 (192, 224)　 오른쪽 시작점 (4672, 224)</p><p>이번 시안의 배치 기준입니다. 현장 LED의 물리 분할은 프로세서 설정에 따라 달라집니다.</p></div>
+ </div></details>
+<footer>좌우 방향키로 7종을 넘겨 보세요. 사진과 중앙 문구는 배치 예시이며 모션은 음원과 독립적으로 반복됩니다.</footer></main>
+<dialog id="box" aria-label="크게 보기">
+ <div class="boxbar"><strong id="boxtitle" aria-live="polite"></strong><span id="boxcount"></span><button id="boxclose">닫기</button></div>
+ <div id="boxim"><img alt=""></div>
+ <div class="boxbar"><button id="boxprev">이전</button><button id="boxnext">다음</button>
+ <div class="switch" id="boxc" role="group" aria-label="안"></div><div class="switch" id="boxk" role="group" aria-label="화면 종류"></div>
+ <button id="boxuse">이 화면에 모션 얹어 보기</button></div>
+</dialog>
+<script src="crosses.js"></script><script src="motion.js"></script><script src="ref.js"></script><script src="app.js"></script></html>
